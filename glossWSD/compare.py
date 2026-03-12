@@ -1,3 +1,5 @@
+import logging
+
 from rich import get_console
 
 from sentence_transformers import SentenceTransformer
@@ -9,9 +11,11 @@ from rich import get_console
 from sentence_transformers import util
 
 
-from VerbGlossWSD.VerbClause import extract_verb_clause, merge_clauses
+from glossWSD.VerbClause import extract_verb_clause, merge_clauses
 
 # model = SentenceTransformer("all-MiniLM-L6-v2")
+
+logger = logging.getLogger(__name__)
 
 # --------------------- VERB - compare a verb and its sentence with a candidate synset
 
@@ -50,7 +54,7 @@ def verb_compare(nlp, model, synset, word, text, console=None):
     text_clause = extract_verb_clause(root)
 
     # Get the gloss (definition) from the synset and parse it
-    import re
+
     glosses = re.split(r'[;,]| or|or ', synset.definition())
 
     scores = []
@@ -112,17 +116,42 @@ def verb_compare(nlp, model, synset, word, text, console=None):
 # --------------------- NOUN - compare a noun and its sentence with a candidate synset
 
 
+def combined_similarity(model, synset, sentence):
+    hypernym = synset.hypernyms()
+    if hypernym:
+        gloss = hypernym[0].definition() + ";" + synset.definition()
+    else:
+        gloss = synset.definition()
+    glosses = re.split(r'[;,]| or|or ', gloss)
+    sims = []
+    for gloss in glosses:
+        # Strip parenthetical information from the gloss (e.g., "(usually followed by 'to')") to focus on the core definition
+        gloss = re.sub(r"\(.*?\)", "", gloss).strip()
+
+        lemmas = " ".join(l.name().replace("_", " ") for l in synset.lemmas())
+        e1 = model.encode([f"{lemmas}. {gloss}"])
+        e2 = model.encode([f"{lemmas}. {sentence}"])
+        sims.append(cosine_similarity(e1, e2)[0][0])
+    return max(sims) if sims else 0.0
+
 def gloss_similarity(model, synset, sentence):
     gloss = synset.definition()
-    lemmas = " ".join(l.name().replace("_", " ") for l in synset.lemmas())
-    e1 = model.encode([f"{lemmas}. {gloss}"])
-    e2 = model.encode([f"{lemmas}. {sentence}"])
+    e1 = model.encode([f"{gloss}"])
+    e2 = model.encode([f"{sentence}"])
+    return cosine_similarity(e1, e2)[0][0]
+
+def hypernym_similarity(model, synset, sentence):
+    hypernym = synset.hypernyms()
+    if not hypernym:
+        return 0.0
+    gloss = hypernym[0].definition()
+    e1 = model.encode([gloss])
+    e2 = model.encode([sentence])
     return cosine_similarity(e1, e2)[0][0]
 
 def lemma_similarity(model, synset, sentence):
     lemmas = [l.name().replace("_", " ") for l in synset.lemmas()]
     text = " ".join(lemmas)
-    
     e1 = model.encode([text])
     e2 = model.encode([sentence])
     
@@ -138,8 +167,12 @@ def substitution_plausibility(model, synset, word, sentence):
     return cosine_similarity(e1, e2)[0][0]
 
 def noun_compare(nlp, model, synset, word, sentence, console=None):
+    c = combined_similarity(model, synset, sentence)
     g = gloss_similarity(model, synset, sentence)
     l = lemma_similarity(model, synset, sentence)
     s = substitution_plausibility(model, synset, word, sentence)
 
-    return 0.5*g + 0.3*l + 0.2*s
+    # return 0.5*c + 0.3*l + 0.2*s # 0.66
+    # return 0.6*c + 0.4*l         # 0.62
+    # return c                       # 0.53-62
+    return g

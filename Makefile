@@ -2,6 +2,7 @@
 
 UV=uv
 FIND=find
+SRC=glossWSD
 
 help:    ## Show this help
 	@grep -h "##" $(MAKEFILE_LIST) | grep -v grep | sed -e "s/\$$//" -e "s/##//"
@@ -36,20 +37,20 @@ wipe: clean
 	rm -f uv.lock
 
 run:    ## Run the analysis application (default)
-	$(UV) run python -m VerbGlossWSD.main analyse --display
+	$(UV) run python -m $(SRC).main analyse --display
 
 fetch:  ## Fetch data
-	$(UV) run python -m VerbGlossWSD.main fetch
+	$(UV) run python -m $(SRC).main fetch
 
 analyse: ## Run verb gloss WSD analysis
-	$(UV) run python -m VerbGlossWSD.main analyse
+	$(UV) run python -m $(SRC).main analyse
 
 evaluate: ## Compare analysis results with golden standard
-	$(UV) run python -m VerbGlossWSD.main evaluate
+	$(UV) run python -m $(SRC).main evaluate
 
 smoke:  ## Run a quick smoke on each src file
-	$(UV) run python -m VerbGlossWSD.VerbClause
-
+	$(UV) run python -m $(SRC).VerbClause
+	
 test:   ## Run all tests
 	@echo "Running VerbClause generation tests..."
 	$(UV) run python tests/test_verb_clauses_generation.py

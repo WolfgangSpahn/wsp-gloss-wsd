@@ -1,0 +1,59 @@
+<h2 id="noun-word-sense-disambiguation">Noun Word Sense
+Disambiguation</h2>
+<p>Given a target word in a sentence, the system performs
+<strong>unsupervised Word Sense Disambiguation (WSD)</strong> by ranking
+the candidate <strong>WordNet noun synsets</strong> for that word.</p>
+<p>It first retrieves candidate senses using
+<code>wn.synsets(lemma, pos='n')</code>. Instead of embedding the entire
+sentence, the system constructs a reduced <strong>context
+representation</strong>. This consists of two parts: a
+<strong>dependency fragment</strong> around the target word, obtained
+from the parse tree as the chain from the target token toward the root,
+and a set of <strong>information-carrying nouns</strong> (NOUN and
+PROPN) extracted from the sentence while excluding stopwords and the
+target word itself. These elements are combined into a compact context
+string.</p>
+<p>Each candidate synset is then evaluated against this context using
+<strong>sentence embeddings</strong> and several semantic similarity
+signals.</p>
+<ul>
+<li><p>The <strong>first signal</strong> is <strong>gloss
+similarity</strong>. For each synset, a gloss text is created from the
+synset definition, optionally prefixed by the definition of its first
+hypernym. The gloss may be split into smaller parts at punctuation or
+disjunctions such as “or”. Each part is compared to the sentence context
+using cosine similarity, and the highest similarity is retained. The
+gloss text is also prefixed with the synset’s lemma names.</p></li>
+<li><p>The <strong>second signal</strong> is <strong>lemma
+similarity</strong>, which compares the embedding of the synset’s lemma
+names with the embedding of the sentence context. This captures cases
+where synonyms or closely related lexical forms align with the
+context.</p></li>
+<li><p>The <strong>third signal</strong> is <strong>substitution
+plausibility</strong>. The target word in the sentence is replaced with
+the first lemma of the synset, and the similarity between the original
+sentence and the substituted sentence is computed. If the replacement
+preserves meaning, the candidate sense receives a higher score.</p></li>
+</ul>
+<p>These three signals are combined into a single <strong>semantic
+score</strong> using a weighted sum:</p>
+<p>0.5 × gloss similarity</p>
+<ul>
+<li>0.3 × lemma similarity</li>
+<li>0.2 × substitution plausibility</li>
+</ul>
+<p>In addition, the system applies a small <strong>sense-frequency
+prior</strong>. WordNet lists synsets roughly in order of frequency, so
+the candidate at rank <em>i</em> receives a prior of
+<code>1/(i+1)</code>, scaled by 0.05. The final score for a candidate
+synset is therefore:</p>
+<p>semantic score + 0.05 × (1/(i+1))</p>
+<p>All candidate synsets are ranked using this <strong>final
+score</strong>. The highest-scoring synset is selected as the predicted
+sense, while <strong>top 3 candidates</strong> are also retained for
+downstream processing.</p>
+<ul>
+<li><strong>Accuracy</strong>: 0.660</li>
+<li><strong>Top-3 Accuracy</strong>: 0.920</li>
+<li><strong>MRR</strong>: 0.778</li>
+</ul>

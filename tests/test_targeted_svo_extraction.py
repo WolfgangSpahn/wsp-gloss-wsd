@@ -12,11 +12,11 @@ from typing import List
 import sys
 import os
 
-# Add the parent directory to the path so we can import from VerbGlossWSD
+# Add the parent directory to the path so we can import from glossWSD
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from VerbGlossWSD.VerbClause import extract_verb_clauses, VerbClause
-from VerbGlossWSD.log import setup_logger, console
+from glossWSD.VerbClause import extract_verb_clauses, VerbClause
+from glossWSD.log import setup_logger, console
 
 
 def find_svo_examples(limit: int = 50) -> List[dict]:

@@ -9,7 +9,7 @@ from nltk.corpus import wordnet as wn
 import sys
 import os
 
-from VerbGlossWSD.log import setup_logger, console
+from glossWSD.log import setup_logger, console
 
 from tests.load_data import nlp
 

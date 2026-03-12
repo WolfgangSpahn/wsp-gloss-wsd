@@ -446,7 +446,7 @@ def merge_clauses(clause1: VerbClause, clause2: VerbClause) -> MVerbClause:
 # ----------------------
 
 if __name__ == "__main__":
-    from VerbGlossWSD.report import pretty
+    from glossWSD.spacy_utils import pretty
 
     nlp = spacy.load("en_core_web_sm")
 

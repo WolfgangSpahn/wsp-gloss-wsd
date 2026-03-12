@@ -14,15 +14,15 @@ from rich.console import Console
 from sentence_transformers import SentenceTransformer, util
 model = SentenceTransformer('all-mpnet-base-v2')
 
-# Add the parent directory to the path so we can import from VerbGlossWSD
+# Add the parent directory to the path so we can import from glossWSD
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 
-from VerbGlossWSD.VerbClause import extract_verb_clause, clean_example, merge_clauses, MVerbClause
-from VerbGlossWSD.report import pretty
-from VerbGlossWSD.analyse import is_complete, is_imperative, is_negation, is_passive
-from VerbGlossWSD.rewrite import rewrite_sentence, promote_xcomp_sentence
-from VerbGlossWSD.utils import normalize_frame, get_synset_frames
-from VerbGlossWSD.gloss_wsd import verb_compare, gloss_wsd
+from glossWSD.VerbClause import extract_verb_clause, clean_example, merge_clauses, MVerbClause
+from glossWSD.spacy_utils import pretty
+from glossWSD.analyse import is_complete, is_imperative, is_negation, is_passive
+from glossWSD.rewrite import rewrite_sentence, promote_xcomp_sentence
+from glossWSD.wordnet_utils import normalize_frame, get_synset_frames
+from glossWSD.gloss_wsd import verb_compare, gloss_wsd
 # Create console instance
 console = Console()
 

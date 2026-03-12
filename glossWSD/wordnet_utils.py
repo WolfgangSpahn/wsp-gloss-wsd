@@ -1,5 +1,5 @@
 """
-Utility functions for VerbGlossWSD processing.
+Utility functions for glossWSD processing.
 """
 
 from typing import Set

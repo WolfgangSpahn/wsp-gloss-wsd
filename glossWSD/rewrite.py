@@ -11,7 +11,7 @@ from spacy.tokens import Doc, Token
 from typing import Optional, List, Tuple
 import re
 
-from VerbGlossWSD.report import pretty
+from glossWSD.spacy_utils import pretty
 
 ## helpers
 

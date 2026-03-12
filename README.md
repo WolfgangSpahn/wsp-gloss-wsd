@@ -1,63 +1,32 @@
-# Verb Gloss Word Sense Disambiguation (WSD)
 
-A Python project for robust word sense disambiguation of verbs using syntactic parsing and WordNet frame matching.
+# Gloss-based Word Sense Disambiguation (WSD)
+
+A Python project for robust word sense disambiguation of verbs using semantic similarity between sentence context and WordNet glosses.
 
 ## Overview
 
-This project implements a novel approach to verb WSD through `verb_gloss_wsd(sentence, lemma)` that combines dependency parsing with WordNet frame templates to achieve accurate sense disambiguation.
+This project implements a semantic similarity-based approach to verb WSD. The core logic in `gloss_wsd.py` selects the most likely WordNet synset for a verb in context by comparing the input sentence to the glosses (definitions) of candidate synsets using sentence embeddings.
 
 ## Methodology
 
-### Step 1: Dependency Parsing and Clause Extraction
+### Step 1: Candidate Synset Selection
 
-The sentence is dependency parsed and structured into a `VerbClause` object that captures all grammatical components:
+For a given verb lemma and part of speech, all WordNet synsets are retrieved. Low-frequency synsets can be filtered out.
 
-```bash
-ROOT verb
- ├── subject
- ├── object
- ├── iobject
- ├── complements
- ├── modifier
- ├── prepositional
- ├── auxiliary
- ├── negation
- ├── particle
- ├── coordination
- ├── discourse
- └── punctuation
-```
+### Step 2: Semantic Similarity Scoring
 
-### Step 2: WordNet Frame Template Conversion
+For each candidate synset, the gloss (definition) is compared to the input sentence using a sentence embedding model (e.g., SentenceTransformers). The cosine similarity between the gloss and the sentence context is computed.
 
-WordNet frames are converted into standardized templates using placeholders:
+### Step 3: Ranking and Output
 
-- `{somebody} {verb}s {something} to {somebody}`
-- `{somebody} {be} {verb} {something}`
-- `{something} {verb}s`
-- `{somebody} {verb}s {somewhere}`
-
-### Step 3: Frame Template Matching
-
-From the parsed `VerbClause`, we generate a WordNet frame template that represents the syntactic structure of the input sentence. This template is then compared against candidate templates derived from each synset in the lemma's synset list.
-
-### Step 4: Gloss Adaptation
-
-For each candidate template, we generate an adapted gloss where:
-- The gloss definition serves as the verb
-- Other placeholders are filled with components from the `VerbClause`
-- This creates contextually relevant sense definitions
-
-### Step 5: Best Match Selection
-
-The candidate template that best matches the input sentence structure determines the correct word sense, providing robust disambiguation based on syntactic and semantic compatibility.
+Candidate synsets are ranked by similarity score. The top candidates are displayed in a rich table, including their frequency, lexname, root hypernym, synset name, definition, and example usages.
 
 ## Features
 
-- **Syntactic Analysis**: Comprehensive dependency parsing with spaCy
-- **Frame-based Matching**: WordNet frame templates for structural comparison
-- **Contextual Glosses**: Dynamic gloss generation using sentence components
-- **Robust Disambiguation**: Multi-layered approach combining syntax and semantics
+- **Semantic Similarity**: Uses sentence-transformer models to compare sentence context with WordNet glosses
+- **WordNet Integration**: Retrieves and filters candidate synsets for a given verb
+- **Rich Output**: Displays ranked synset candidates with detailed information
+- **Frequency Filtering**: Optionally filters out rare synsets
 
 ## Dependencies
 
@@ -112,16 +81,15 @@ verb-gloss-wsd/
 
 ## Algorithm Flow
 
-1. **Input**: `verb_gloss_wsd(sentence, lemma)`
-2. **Parse**: Extract `VerbClause` from dependency parse
-3. **Template Generation**: Create frame templates from WordNet synsets
-4. **Matching**: Compare sentence structure with candidate templates
-5. **Gloss Adaptation**: Generate contextual glosses for each candidate
-6. **Selection**: Return the best matching word sense
+1. **Input**: Provide a sentence, verb lemma, and part of speech
+2. **Candidate Retrieval**: Get all WordNet synsets for the lemma and POS
+3. **Similarity Scoring**: Compute semantic similarity between the sentence and each synset's gloss
+4. **Ranking**: Sort candidates by similarity score
+5. **Output**: Display ranked synsets and select the best match
 
 ## Contributing
 
-This project implements a research-oriented approach to verb WSD. Contributions should focus on improving the accuracy of syntactic parsing, frame template matching, and gloss adaptation techniques.
+This project implements a research-oriented approach to verb WSD. Contributions should focus on improving the accuracy of semantic similarity scoring, candidate filtering, and output presentation.
 
 ## License
 

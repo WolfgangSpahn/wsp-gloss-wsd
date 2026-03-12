@@ -32,7 +32,7 @@ def pretty(console: Console, doc: Doc) -> None:
         console.print("[red]No root tokens found in the dependency tree[/red]")
         return
     
-    console.print(f"[bold blue]Dependency Tree for:[/bold blue] [dim]'{doc.text}'[/dim]\n")
+    console.print(f"[bold blue]Dependency Tree for:[/bold blue] [dim]'{doc.text.replace("'", "\\'")}'[/dim]\n")
     
     for root in roots:
         tree = Tree(_format_token(root))
@@ -114,7 +114,59 @@ def show_subtree_table(console: Console, token: Token) -> None:
         )
     
     console.print(phrase_table)
+    
+def replace_token_text(token, new_text):
+    doc = token.doc
 
+    words = [t.text for t in doc]
+    words[token.i] = new_text
+
+    return " ".join(words)
+
+def get_spacy_root_chain(token):
+    chain = []
+    current = token
+    while current.head != current:
+        chain.append(current)
+        current = current.head
+    chain.append(current)  # add the root
+    return list(reversed(chain))
+
+def chain_to_text(chain):
+    """
+    Convert a chain of tokens (including their subtrees except the root) to a sentence.
+    """
+    if not chain:
+        return ""
+    last_token = chain[-1]
+    # Collect all tokens from the root and all subtrees in the chain, but avoid duplicates
+    token_set = set()
+    tokens = []
+    # start from the end
+
+    for el in reversed(chain):
+        # kwhen we hit a clause dependency we break the chain
+        if el != last_token and el.dep_ in {"ccomp", "xcomp", "advcl"}:
+            break
+        # only collect tokens which index is smaller than last tokens index
+        if el == chain[0]:
+            # if el.i not in token_set and el.i <= last_token.i:
+            #     tokens.append(el)
+            #     token_set.add(el.i)
+            pass
+        else:
+            for t in el.subtree:
+                if t.i not in token_set and t.i <= last_token.i:
+                    tokens.append(t)
+                    token_set.add(t.i)
+    # add the last tokens subtree
+    for t in last_token.subtree:
+        if t.i not in token_set:
+            tokens.append(t)
+            token_set.add(t.i)
+    tokens.sort(key=lambda t: t.i)
+    return " ".join([t.text for t in tokens])
+    
 
 # Example usage and testing
 if __name__ == "__main__":

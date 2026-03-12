@@ -13,10 +13,10 @@ from nltk.corpus import wordnet as wn
 from sentence_transformers import SentenceTransformer, util
 model = SentenceTransformer('all-mpnet-base-v2')
 
-from VerbGlossWSD.compare import noun_compare
-from VerbGlossWSD.gloss_wsd import report_candidate_synsets
-from VerbGlossWSD.log import setup_logger, console
-from VerbGlossWSD.utils import get_root_hypernym, get_root_chain
+from glossWSD.compare import noun_compare
+from glossWSD.gloss_wsd import report_candidate_synsets
+from glossWSD.log import setup_logger, console
+from glossWSD.wordnet_utils import get_root_hypernym, get_root_chain
 
 from tests.load_data import nlp
 
@@ -125,9 +125,9 @@ def test_bench_synsets(limit = LIMIT):
     random.seed(42)
 
     indices = random.sample(range(len(test_noun_chains)), limit)
-    logger.info(f"Randomly selected indices for testing: {indices}")
-    test_noun_chains = [test_noun_chains[i] for i in indices]
 
+    test_noun_chains = [test_noun_chains[i] for i in indices]
+    logger.info(f"Randomly selected {len(test_noun_chains)} noun synset chains for testing")
     for chain in test_noun_chains:
 
         synset = chain[-1]
